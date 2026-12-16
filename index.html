@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Центр загрузки драйверов и ПО — Intel® Support</title>
+    <style>
+        :root {
+            --intel-blue: #0068B5;
+            --intel-dark: #003C71;
+            --intel-light: #E9F3FB;
+            --bg-gray: #F3F5F8;
+            --border-color: #DCE1E7;
+            --text-main: #262626;
+            --text-muted: #595959;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg-gray); color: var(--text-main); line-height: 1.5; }
+
+        /* Шапка сайта */
+        header {
+            background: #FFFFFF;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .top-bar {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 20px;
+        }
+        .logo-area { display: flex; align-items: center; gap: 15px; }
+        .intel-badge {
+            background: var(--intel-blue);
+            color: white;
+            font-weight: 800;
+            font-size: 20px;
+            padding: 6px 12px;
+            letter-spacing: -0.5px;
+        }
+        .site-title { font-size: 16px; font-weight: 600; color: var(--intel-dark); }
+        .nav-tabs { display: flex; gap: 6px; }
+        .nav-btn {
+            background: transparent;
+            border: none;
+            padding: 10px 16px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.15s;
+        }
+        .nav-btn:hover { color: var(--intel-blue); background: #F8FAFC; }
+        .nav-btn.active { color: var(--intel-blue); border-bottom-color: var(--intel-blue); }
+
+        .header-meta { font-size: 12px; color: var(--text-muted); display: flex; gap: 15px; align-items: center; }
+
+        /* Хлебные крошки и баннер */
+        .hero-banner {
+            background: linear-gradient(135deg, var(--intel-dark) 0%, var(--intel-blue) 100%);
+            color: white;
+            padding: 28px 20px;
+        }
+        .hero-inner { max-width: 1200px; margin: 0 auto; }
+        .breadcrumbs { font-size: 12px; opacity: 0.85; margin-bottom: 10px; }
+        .hero-banner h1 { font-size: 26px; font-weight: 600; margin-bottom: 6px; }
+        .hero-banner p { font-size: 14px; opacity: 0.9; max-width: 780px; }
+
+        /* Основной контейнер */
+        .container { max-width: 1200px; margin: 24px auto; padding: 0 20px; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .layout-grid { display: grid; grid-template-columns: 270px 1fr; gap: 22px; align-items: start; }
+
+        /* Сайдбар фильтров */
+        .sidebar {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 18px;
+        }
+        .sidebar h3 { font-size: 15px; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--border-color); }
+        .filter-group { margin-bottom: 16px; }
+        .filter-group label { display: block; font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase; }
+        .filter-select, .filter-input {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #BFC7D1;
+            border-radius: 3px;
+            font-size: 13px;
+            background: white;
+        }
+        .checkbox-list label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 400;
+            text-transform: none;
+            color: var(--text-main);
+            margin-bottom: 6px;
+            cursor: pointer;
+        }
+
+        /* Карточки загрузок */
+        .results-header {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 14px 18px;
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+        }
+        .download-card {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 20px;
+            margin-bottom: 14px;
+            transition: box-shadow 0.15s;
+        }
+        .download-card.featured {
+            border-left: 5px solid var(--intel-blue);
+            box-shadow: 0 2px 10px rgba(0, 104, 181, 0.08);
+        }
+        .download-card.disabled-card {
+            opacity: 0.78;
+            background: #FAFAFB;
+        }
+        .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
+        .badge-row { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+        .tag {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 3px;
+            text-transform: uppercase;
+        }
+        .tag-available { background: #E1F5E8; color: #0E622E; }
+        .tag-recommended { background: var(--intel-light); color: var(--intel-blue); }
+        .tag-locked { background: #F1F2F4; color: #666666; border: 1px solid #D4D7DC; }
+        .tag-eol { background: #FDECEA; color: #A61D24; }
+
+        .card-title { font-size: 17px; font-weight: 600; color: var(--intel-dark); margin-bottom: 6px; }
+        .card-desc { font-size: 13px; color: var(--text-muted); margin-bottom: 12px; }
+
+        .meta-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            font-size: 12px;
+            color: var(--text-muted);
+            padding-top: 10px;
+            border-top: 1px solid #EEF1F4;
+        }
+        .meta-grid span strong { color: var(--text-main); }
+
+        /* Кнопки */
+        .btn-download {
+            background: var(--intel-blue);
+            color: white;
+            text-decoration: none;
+            padding: 11px 22px;
+            border-radius: 3px;
+            font-size: 14px;
+            font-weight: 600;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: none;
+            cursor: pointer;
+        }
+        .btn-download:hover { background: var(--intel-dark); }
+
+        .btn-disabled {
+            background: #E2E5E9;
+            color: #7A828C;
+            padding: 10px 18px;
+            border-radius: 3px;
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+            border: 1px solid #CFD4DC;
+            cursor: not-allowed;
+        }
+
+        /* Детали под карточкой */
+        .details-toggle {
+            background: none;
+            border: none;
+            color: var(--intel-blue);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+            padding: 0;
+        }
+        .details-box {
+            display: none;
+            margin-top: 12px;
+            padding: 12px;
+            background: #F8FAFC;
+            border: 1px solid var(--border-color);
+            font-size: 12px;
+            color: var(--text-main);
+        }
+        .details-box.open { display: block; }
+        .hash-line { font-family: Consolas, monospace; background: #EEF2F6; padding: 4px 8px; margin-top: 6px; display: block; word-break: break-all; }
+
+        /* Таблицы и контент других вкладок */
+        .panel-box {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+        .panel-box h2 { font-size: 19px; color: var(--intel-dark); margin-bottom: 12px; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 12px; }
+        th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border-color); }
+        th { background: #F4F6F9; font-weight: 600; color: var(--text-dark); }
+
+        .alert-info {
+            background: var(--intel-light);
+            border-left: 4px solid var(--intel-blue);
+            padding: 12px 16px;
+            font-size: 13px;
+            margin-bottom: 16px;
+        }
+
+        /* Модальное окно при попытке скачать заблокированное */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 999;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal-window {
+            background: white;
+            max-width: 440px;
+            width: 90%;
+            padding: 24px;
+            border-radius: 4px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+        }
+        .modal-window h4 { font-size: 16px; color: #A61D24; margin-bottom: 10px; }
+        .modal-window p { font-size: 13px; color: var(--text-main); margin-bottom: 18px; }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+        /* Футер */
+        footer {
+            background: #22262A;
+            color: #B0B7C0;
+            padding: 32px 20px;
+            margin-top: 40px;
+            font-size: 12px;
+        }
+        .footer-inner { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 20px; }
+        .footer-links { display: flex; gap: 18px; flex-wrap: wrap; }
+        .footer-links a { color: #D0D6DD; text-decoration: none; cursor: pointer; }
+        .footer-links a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="top-bar">
+        <div class="logo-area">
+            <div class="intel-badge">intel.</div>
+            <div class="site-title">Центр загрузки и поддержки</div>
+        </div>
+        <nav class="nav-tabs">
+            <button class="nav-btn active" onclick="switchTab('downloads', this)">Загрузки и драйверы</button>
+            <button class="nav-btn" onclick="switchTab('specs', this)">Спецификации Arrow Lake</button>
+            <button class="nav-btn" onclick="switchTab('docs', this)">Документация и BIOS</button>
+            <button class="nav-btn" onclick="switchTab('diag', this)">Онлайн-диагностика ПК</button>
+        </nav>
+        <div class="header-meta">
+            <span>Регион: Россия (Русский)</span>
+            <span>ID сессии: #ARL-800-285</span>
+        </div>
+    </div>
+</header>
+
+<section class="hero-banner">
+    <div class="hero-inner">
+        <div class="breadcrumbs">Главная / Поддержка / Процессоры / Семейство Intel® Core™ Ultra (Серия 2) / Загрузки</div>
+        <h1>Программное обеспечение и микрокод для настольных ПК (LGA 1851)</h1>
+        <p>Официальный репозиторий системных пакетов инициализации, драйверов планировщика потоков Intel® Thread Director и обновлений микрокода для процессоров семейства Arrow Lake-S и Raptor Lake.</p>
+    </div>
+</section>
+
+<div class="container">
+
+    <!-- ВКЛАДКА 1: ЗАГРУЗКИ И ДРАЙВЕРЫ -->
+    <div id="tab-downloads" class="tab-content active">
+        <div class="layout-grid">
+            <!-- Сайдбар -->
+            <aside class="sidebar">
+                <h3>Фильтр каталога</h3>
+                <div class="filter-group">
+                    <label>Поиск по названию или ID</label>
+                    <input type="text" id="searchInput" class="filter-input" placeholder="Например: Core Ultra 9 285..." oninput="filterCards()">
+                </div>
+                <div class="filter-group">
+                    <label>Операционная система</label>
+                    <select class="filter-select" id="osSelect" onchange="filterCards()">
+                        <option value="all">Windows 11 / Windows 10 (64-bit)</option>
+                        <option value="win11">Windows 11, 64-разрядная (24H2)</option>
+                        <option value="win10">Windows 10, 64-разрядная (22H2)</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Статус пакета</label>
+                    <div class="checkbox-list">
+                        <label><input type="checkbox" id="onlyAvailableCheck" onchange="filterCards()"> Показывать только доступные</label>
+                        <label><input type="checkbox" checked disabled> Цифровая подпись WHQL</label>
+                        <label><input type="checkbox" checked disabled> Пакеты для сокета LGA 1851</label>
+                    </div>
+                </div>
+                <div style="font-size: 11px; color: #777; border-top: 1px solid #eee; padding-top: 10px;">
+                    Примечание: часть архивных сборок временно недоступна из-за планового обновления зеркал CDN.
+                </div>
+            </aside>
+
+            <!-- Список файлов -->
+            <main>
+                <div class="results-header">
+                    <span>Отображено пакетов: <strong id="visibleCount">6</strong> из 6 (Доступно для загрузки: <strong>1</strong>)</span>
+                    <span>Сортировка: <strong>По релевантности (Новые)</strong></span>
+                </div>
+
+                <!-- ЕДИНСТВЕННЫЙ ДОСТУПНЫЙ ФАЙЛ: CORE ULTRA 9 285 -->
+                <div class="download-card featured" data-available="true" data-title="intel core ultra 9 285 arrow lake lga 1851">
+                    <div class="card-top">
+                        <div>
+                            <div class="badge-row">
+                                <span class="tag tag-available">● Доступно для скачивания</span>
+                                <span class="tag tag-recommended">Рекомендуемый выпуск</span>
+                            </div>
+                            <div class="card-title">Intel® Core™ Ultra 9 285 — Полный пакет драйверов и микрокода (Arrow Lake-S)</div>
+                            <div class="card-desc">
+                                Официальный автономный установщик системных библиотек, планировщика Intel® Thread Director,
+                                модулей ускорения нейропроцессора Intel® AI Boost NPU и прошивки контроллера шины DMI 4.0 для сокета LGA 1851.
+                            </div>
+                        </div>
+                        <div style="text-align: right;">
+                            <a href="Install.exe" download="Install.exe" class="btn-download" onclick="trackDownload()">
+                                ⬇ Скачать Install.exe
+                            </a>
+                            <div style="font-size: 11px; color: #595959; margin-top: 5px;">Прямая загрузка • Бесплатно</div>
+                        </div>
+                    </div>
+                    <div class="meta-grid">
+                        <span>Версия: <strong>24.11.0.285 (Latest)</strong></span>
+                        <span>Дата: <strong>14.12.2026</strong></span>
+                        <span>ОС: <strong>Windows 10 / 11 (x64)</strong></span>
+                        <span>Сокет: <strong>FCLGA1851</strong></span>
+                        <span>ID: <strong>839201</strong></span>
+                    </div>
+                    <button class="details-toggle" onclick="toggleDetails('det-285')">▸ Показать контрольные суммы и примечания к выпуску</button>
+                    <div id="det-285" class="details-box">
+                        <strong>Состав пакета:</strong> микрокод ЦП (Rev. 0x114), драйверы чипсета Intel® Series 800,
+                        модуль управления питанием PMC, а также рекомендованные партнёрские веб-компоненты.<br>
+                        <span class="hash-line">SHA-256: 9F86D081884C7D659A2FEAA0C55AD015A3BF4F1B2B0B822CD15D6C15B0F00A08</span>
+                    </div>
+                </div>
+
+                <!-- ЗАБЛОКИРОВАННЫЙ ВАРИАНТ 2 -->
+                <div class="download-card disabled-card" data-available="false" data-title="intel core ultra 9 285k unlocked edition">
+                    <div class="card-top">
+                        <div>
+                            <div class="badge-row">
+                                <span class="tag tag-locked">Недоступно в вашем регионе</span>
+                            </div>
+                            <div class="card-title">Intel® Core™ Ultra 9 285K — Пакет разгона Extreme Tuning Utility (XTU)</div>
+                            <div class="card-desc">
+                                Специализированный набор профилей разгона для процессоров с разблокированным множителем индекса K.
+                                Требуется аппаратная верификация через Intel® Management Engine.
+                            </div>
+                        </div>
+                        <div>
+                            <button class="btn-disabled" onclick="showLockedModal('Intel® Core™ Ultra 9 285K XTU', 'Загрузка данного пакета ограничена региональной политикой экспорта. Используйте базовый пакет для Intel® Core™ Ultra 9 285.')">
+                                🔒 Недоступно
+                            </button>
+                        </div>
+                    </div>
+                    <div class="meta-grid">
+                        <span>Версия: <strong>10.0.1.44</strong></span>
+                        <span>Дата: <strong>02.11.2026</strong></span>
+                        <span>Размер: <strong>184,2 МБ</strong></span>
+                        <span>ID: <strong>839104</strong></span>
+                    </div>
+                </div>
+
+                <!-- ЗАБЛОКИРОВАННЫЙ ВАРИАНТ 3 -->
+                <div class="download-card disabled-card" data-available="false" data-title="intel core ultra 7 265k 265">
+                    <div class="card-top">
+                        <div>
+                            <div class="badge-row">
+                                <span class="tag tag-locked">Сервер загрузки перегружен</span>
+                            </div>
+                            <div class="card-title">Intel® Core™ Ultra 7 265 / 265K — Драйверы чипсета и NPU</div>
+                            <div class="card-desc">
+                                Комплект системного ПО для 20-ядерных процессоров серии Core Ultra 7 на базе архитектуры Arrow Lake-S.
+                            </div>
+                        </div>
+                        <div>
+                            <button class="btn-disabled" onclick="showLockedModal('Intel® Core™ Ultra 7 265', 'Зеркало загрузки для линейки Core Ultra 7 временно находится на техническом обслуживании (Ошибка HTTP 503). Доступен только универсальный пакет Core Ultra 9 285.')">
+                                🔒 Недоступно
+                            </button>
+                        </div>
+                    </div>
+                    <div class="meta-grid">
+                        <span>Версия: <strong>24.09.2.11</strong></span>
+                        <span>Дата: <strong>19.10.2026</strong></span>
+                        <span>Размер: <strong>112,5 МБ</strong></span>
+                        <span>ID: <strong>838990</strong></span>
+                    </div>
+                </div>
+
+                <!-- ЗАБЛОКИРОВАННЫЙ ВАРИАНТ 4 -->
+                <div class="download-card disabled-card" data-available="false" data-title="intel core ultra 5 245k 235">
+                    <div class="card-top">
+                        <div>
+                            <div class="badge-row">
+                                <span class="tag tag-locked">Ожидает сертификации WHQL</span>
+                            </div>
+                            <div class="card-title">Intel® Core™ Ultra 5 245K / 235 — Базовый пакет инициализации</div>
+                            <div class="card-desc">
+                                Обновление микропрограммного обеспечения и контроллера памяти DDR5 для процессоров среднего сегмента LGA 1851.
+                            </div>
+                        </div>
+                        <div>
+                            <button class="btn-disabled" onclick="showLockedModal('Intel® Core™ Ultra 5 245K', 'Пакет отозван для повторной проверки цифровой подписи Microsoft WHQL. Рекомендуется скачать совместимый релиз для Core Ultra 9 285.')">
+                                🔒 Недоступно
+                            </button>
+                        </div>
+                    </div>
+                    <div class="meta-grid">
+                        <span>Версия: <strong>24.08.0.09</strong></span>
+                        <span>Дата: <strong>05.10.2026</strong></span>
+                        <span>Размер: <strong>98,4 МБ</strong></span>
+                        <span>ID: <strong>838712</strong></span>
+                    </div>
+                </div>
+
+                <!-- ЗАБЛОКИРОВАННЫЙ ВАРИАНТ 5 -->
+                <div class="download-card disabled-card" data-available="false" data-title="intel core i9 14900k 14900ks raptor lake">
+                    <div class="card-top">
+                        <div>
+                            <div class="badge-row">
+                                <span class="tag tag-eol">Архивный выпуск (LGA 1700)</span>
+                            </div>
+                            <div class="card-title">Intel® Core™ i9-14900K / 14900KS — Исправление микрокода 0x12B</div>
+                            <div class="card-desc">
+                                Стабилизирующий патч напряжения Vcore для процессоров 14-го поколения на сокете LGA 1700.
+                            </div>
+                        </div>
+                        <div>
+                            <button class="btn-disabled" onclick="showLockedModal('Intel® Core™ i9-14900K', 'Поддержка прямой загрузки для устаревшего сокета LGA 1700 перенесена в закрытый архив. Выберите пакет для актуальной платформы Core Ultra 9 285.')">
+                                🔒 В архиве
+                            </button>
+                        </div>
+                    </div>
+                    <div class="meta-grid">
+                        <span>Версия: <strong>14.2.0.129</strong></span>
+                        <span>Дата: <strong>12.04.2025</strong></span>
+                        <span>Размер: <strong>76,0 МБ</strong></span>
+                        <span>ID: <strong>810455</strong></span>
+                    </div>
+                </div>
+
+                <!-- ЗАБЛОКИРОВАННЫЙ ВАРИАНТ 6 -->
+                <div class="download-card disabled-card" data-available="false" data-title="intel graphics arc igpu xe driver">
+                    <div class="card-top">
+                        <div>
+                            <div class="badge-row">
+                                <span class="tag tag-locked">Включено в основной пакет</span>
+                            </div>
+                            <div class="card-title">Графический драйвер Intel® Graphics (Xe-LPG) для встроенного видеоядра</div>
+                            <div class="card-desc">
+                                Отдельный дистрибутив видеодрайвера DirectX 12.2 и кодировщика AV1 для встроенной графики процессоров Core Ultra.
+                            </div>
+                        </div>
+                        <div>
+                            <button class="btn-disabled" onclick="showLockedModal('Intel® Graphics Driver', 'Автономная загрузка графического модуля отключена: он уже интегрирован внутрь основного установщика Intel® Core™ Ultra 9 285 (Install.exe).')">
+                                🔒 Недоступно
+                            </button>
+                        </div>
+                    </div>
+                    <div class="meta-grid">
+                        <span>Версия: <strong>32.0.101.6129</strong></span>
+                        <span>Дата: <strong>28.11.2026</strong></span>
+                        <span>Размер: <strong>642,1 МБ</strong></span>
+                        <span>ID: <strong>839188</strong></span>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- ВКЛАДКА 2: СПЕЦИФИКАЦИИ -->
+    <div id="tab-specs" class="tab-content">
+        <div class="panel-box">
+            <h2>Технические характеристики Intel® Core™ Ultra 9 285</h2>
+            <p style="font-size: 13px; color: var(--text-muted);">Официальная сводка параметров кристалла Arrow Lake-S для настольных систем.</p>
+            <table>
+                <tr><th>Параметр</th><th>Значение</th></tr>
+                <tr><td>Кодовое имя архитектуры</td><td>Arrow Lake-S (Техпроцесс TSMC N3B)</td></tr>
+                <tr><td>Поддерживаемый сокет</td><td>FCLGA1851</td></tr>
+                <tr><td>Общее количество ядер / потоков</td><td>24 ядра (8 P-Core Lion Cove + 16 E-Core Skymont) / 24 потока</td></tr>
+                <tr><td>Максимальная частота в режиме Turbo</td><td>До 5,60 ГГц (Intel® Thermal Velocity Boost)</td></tr>
+                <tr><td>Кэш-память Intel® Smart Cache</td><td>36 МБ L3 + 40 МБ L2</td></tr>
+                <tr><td>Нейропроцессор (NPU)</td><td>Intel® AI Boost (до 13 TOPS INT8)</td></tr>
+                <tr><td>Поддержка оперативной памяти</td><td>До 192 ГБ DDR5-6400 MT/s (2 канала, поддержка CUDIMM)</td></tr>
+                <tr><td>Линии PCI Express</td><td>До 20 линий PCIe 5.0 + 4 линии PCIe 4.0</td></tr>
+                <tr><td>Базовая мощность процессора (PBP)</td><td>65 Вт (Максимальная мощность в турбо-режиме: 182 Вт)</td></tr>
+            </table>
+        </div>
+    </div>
+
+    <!-- ВКЛАДКА 3: ДОКУМЕНТАЦИЯ И BIOS -->
+    <div id="tab-docs" class="tab-content">
+        <div class="panel-box">
+            <h2>Техническая документация и совместимость с чипсетами Series 800</h2>
+            <div class="alert-info">
+                Для корректной работы микрокода Intel® Core™ Ultra 9 285 убедитесь, что на вашей материнской плате (Z890, B860, H810) установлена прошивка Intel® Management Engine версии 19.0.0.1854 или новее.
+            </div>
+            <table>
+                <tr><th>Документ</th><th>Код ревизии</th><th>Формат</th><th>Статус</th></tr>
+                <tr><td>Руководство по проектированию теплоотвода LGA 1851</td><td>Doc #794210</td><td>PDF (4.2 МБ)</td><td>Только для партнёров NDA</td></tr>
+                <tr><td>Спецификация шины DMI 4.0 и контроллера PCIe 5.0</td><td>Doc #794588</td><td>PDF (8.9 МБ)</td><td>Только для партнёров NDA</td></tr>
+                <tr><td>Таблица совместимости модулей памяти DDR5 CUDIMM</td><td>Doc #801124</td><td>XLSX (1.1 МБ)</td><td>Включено в Install.exe</td></tr>
+                <tr><td>Журнал изменений микрокода Arrow Lake-S (Rev. 0x114)</td><td>Doc #802915</td><td>TXT (48 КБ)</td><td>Включено в Install.exe</td></tr>
+            </table>
+        </div>
+    </div>
+
+    <!-- ВКЛАДКА 4: ОНЛАЙН-ДИАГНОСТИКА ПК -->
+    <div id="tab-diag" class="tab-content">
+        <div class="panel-box">
+            <h2>Инструмент автоматического определения оборудования Intel®</h2>
+            <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">
+                Нажмите кнопку ниже, чтобы просканировать конфигурацию вашего браузера и ОС для подбора подходящего установщика.
+            </p>
+            <button class="btn-download" onclick="runFakeScan()">Запустить проверку конфигурации</button>
+            <div id="scanResult" style="margin-top: 18px; display: none; padding: 16px; background: #F8FAFC; border: 1px solid var(--border-color); font-size: 13px;"></div>
+        </div>
+    </div>
+
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО ДЛЯ ЗАБЛОКИРОВАННЫХ КНОПОК -->
+<div id="lockedModal" class="modal-overlay" onclick="closeLockedModal(event)">
+    <div class="modal-window">
+        <h4 id="modalTitle">Загрузка недоступна</h4>
+        <p id="modalBody">Данный файл недоступен.</p>
+        <div class="modal-actions">
+            <button class="btn-disabled" style="cursor: pointer;" onclick="closeLockedModal()">Закрыть</button>
+            <a href="Install.exe" download="Install.exe" class="btn-download" onclick="closeLockedModal()">Скачать доступный Core Ultra 9 285</a>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <div class="footer-inner">
+        <div>
+            <strong>© Intel Corporation, 2026.</strong> Все права защищены. Intel, логотип Intel и Intel Core являются товарными знаками корпорации Intel.
+        </div>
+        <div class="footer-links">
+            <a onclick="switchTab('downloads', document.querySelectorAll('.nav-btn')[0])">Центр загрузки</a>
+            <a onclick="switchTab('specs', document.querySelectorAll('.nav-btn')[1])">Спецификации</a>
+            <a onclick="switchTab('docs', document.querySelectorAll('.nav-btn')[2])">Условия использования</a>
+            <a onclick="switchTab('diag', document.querySelectorAll('.nav-btn')[3])">Диагностика</a>
+        </div>
+    </div>
+</footer>
+
+<script>
+    function switchTab(tabId, btnElement) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+        document.getElementById('tab-' + tabId).classList.add('active');
+        if (btnElement) btnElement.classList.add('active');
+    }
+
+    function toggleDetails(id) {
+        const box = document.getElementById(id);
+        box.classList.toggle('open');
+    }
+
+    function filterCards() {
+        const query = document.getElementById('searchInput').value.toLowerCase().trim();
+        const onlyAvail = document.getElementById('onlyAvailableCheck').checked;
+        const cards = document.querySelectorAll('.download-card');
+        let visible = 0;
+
+        cards.forEach(card => {
+            const title = card.getAttribute('data-title');
+            const isAvail = card.getAttribute('data-available') === 'true';
+            const matchesText = title.includes(query);
+            const matchesAvail = !onlyAvail || isAvail;
+
+            if (matchesText && matchesAvail) {
+                card.style.display = 'block';
+                visible++;
+            } else {
+                card.style.display = 'none';
+            }
+        });
+
+        document.getElementById('visibleCount').textContent = visible;
+    }
+
+    function showLockedModal(title, text) {
+        document.getElementById('modalTitle').textContent = 'Невозможно загрузить: ' + title;
+        document.getElementById('modalBody').textContent = text;
+        document.getElementById('lockedModal').classList.add('open');
+    }
+
+    function closeLockedModal(e) {
+        if (!e || e.target.id === 'lockedModal') {
+            document.getElementById('lockedModal').classList.remove('open');
+        }
+    }
+
+    function trackDownload() {
+        console.log('Запуск загрузки Install.exe...');
+    }
+
+    function runFakeScan() {
+        const box = document.getElementById('scanResult');
+        box.style.display = 'block';
+        box.innerHTML = 'Выполняется опрос системных шин и идентификаторов оборудования...';
+        setTimeout(() => {
+            const platform = navigator.platform || 'Win64';
+            const cores = navigator.hardwareConcurrency || 8;
+            box.innerHTML = `
+                <strong>Результаты сканирования системы:</strong><br><br>
+                • Платформа ОС: <strong>${platform} (Поддерживается)</strong><br>
+                • Обнаружено логических потоков в системе: <strong>${cores}</strong><br>
+                • Рекомендуемый пакет обновления: <strong>Intel® Core™ Ultra 9 285 (Install.exe)</strong><br><br>
+                <a href="Install.exe" download="Install.exe" class="btn-download">⬇ Скачать рекомендуемый пакет Install.exe</a>
+            `;
+        }, 900);
+    }
+</script>
+
+</body>
+</html>
